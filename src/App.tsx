@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
 import { useAccount, useSwitchChain } from "wagmi"
 import { activeChain } from "./config/wagmi.ts"
+import { networks } from "./config/networks.ts"
 import './styles/main.scss';
 import NavigationBar from './components/navbar/navigation-bar.tsx'
 import Footer from './components/footer/footer.tsx'
@@ -20,7 +21,8 @@ function SupportedNetworkOnly({ children }: { children: ReactNode }) {
   const { isConnected, chainId } = useAccount()
   const { switchChain, isPending, error } = useSwitchChain()
 
-  if (!isConnected || chainId === activeChain.id) return children
+  const isSupported = networks.some((network) => network.chain.id === chainId)
+  if (!isConnected || isSupported) return children
 
   return (
     <div className="wallet-connect-container">

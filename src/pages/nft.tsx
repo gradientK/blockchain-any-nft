@@ -3,11 +3,9 @@ import { useSearchParams, Link } from 'react-router-dom';
 import { ethers } from "ethers"
 import { useAccount, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 import { GetNft, GetRoyalty } from "../utilities/contract-interface.tsx"
 import { IsBigInt, IsValidEth } from "../utilities/misc-util.tsx"
-
-const contractAddress: string = GetContractAddress()
 
 let token: any = null
 
@@ -28,6 +26,8 @@ export default function NftMain() {
 function Nft() {
   const { address, isConnected } = useAccount()
   const { writeContract } = useWriteContract()
+  const { contractAddress, chain } = useActiveNetwork()
+  const coin = chain.nativeCurrency.symbol
 
   let nftData = GetNft(BigInt(token))
   const tokenId: bigint = nftData?.at(0) as bigint
@@ -37,7 +37,7 @@ function Nft() {
   const description: string = nftData?.at(5) as string
   const uri: string = nftData?.at(6) as string
 
-  const priceInPol: string = ethers.formatEther(price)
+  const priceInCoin: string = ethers.formatEther(price)
   const royalty: bigint = GetRoyalty()
 
   const [newPrice, setPrice] = useState('');
@@ -71,7 +71,7 @@ function Nft() {
                 <div className="nft-actions">
                   <div className="action-form">
                     <label>
-                      List For Sale Price (in POL):
+                      List For Sale Price (in {coin}):
                       <input
                         type="text"
                         name="forSale"
@@ -181,7 +181,7 @@ function Nft() {
         <div className="metadata-item">
           <span className="metadata-label">Price</span>
           <span className={`metadata-value ${price === BigInt(0) ? 'not-for-sale' : 'price-highlight'}`}>
-            {price === BigInt(0) ? "Not For Sale" : `${priceInPol} POL`}
+            {price === BigInt(0) ? "Not For Sale" : `${priceInCoin} ${coin}`}
           </span>
         </div>
       </div>
@@ -206,11 +206,11 @@ function Nft() {
       let newPriceInWei: bigint = BigInt(ethers.parseEther(newPrice))
 
       if (newPriceInWei < 1000) {
-        console.info("Sale Price must be at least 0.000000000000001 POL")
+        console.info("Sale Price must be at least 0.000000000000001 " + coin)
       } else {
         writeContract({
           abi,
-          address: contractAddress as `0x${string}`,
+          address: contractAddress,
           functionName: 'listForSale',
           args: [tokenId, newPriceInWei]
         })
@@ -222,7 +222,7 @@ function Nft() {
   function DelistForSale() {
     writeContract({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'delistForSale',
       args: [tokenId]
     })
@@ -233,11 +233,11 @@ function Nft() {
     const feeInWei: bigint = (price * (royalty + BigInt(1))) / BigInt(100)
     writeContract({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'purchaseNFT',
       args: [tokenId],
       value: price + feeInWei
     })
-    console.info("Purchasing " + name + " for " + priceInPol + " POL, plus fee of " + String(royalty + BigInt(1)) + "%")
+    console.info("Purchasing " + name + " for " + priceInCoin + " " + coin + ", plus fee of " + String(royalty + BigInt(1)) + "%")
   }
 }

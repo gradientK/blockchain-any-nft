@@ -1,13 +1,11 @@
 import { useState } from "react"
 import { useAccount, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
 import { 
   GetContractOwner, GetRoyalty, GetTotalMinted, GetTotalMintable, IsPaused 
 } from "../utilities/contract-interface.tsx"
-
-const contractAddress: string = GetContractAddress()
 
 export default function AdminMain() {
   const { isConnected } = useAccount()
@@ -18,6 +16,7 @@ export default function AdminMain() {
 function Admin() {
   const { address } = useAccount()
   const { writeContract } = useWriteContract()
+  const { contractAddress } = useActiveNetwork()
 
   const owner: string = GetContractOwner()
   let paused: boolean | undefined = undefined
@@ -157,7 +156,7 @@ function Admin() {
     } else {
       writeContract({
         abi,
-        address: contractAddress as `0x${string}`,
+        address: contractAddress,
         functionName: 'updateRoyalty',
         args: [BigInt(newRoyaltyPercentage)]
       })
@@ -171,7 +170,7 @@ function Admin() {
     } else {
       writeContract({
         abi,
-        address: contractAddress as `0x${string}`,
+        address: contractAddress,
         functionName: 'increaseTotalMintable',
         args: [BigInt(totalMintableIncreaseAmount)]
       })
@@ -185,7 +184,7 @@ function Admin() {
     } else {
       writeContract({
         abi,
-        address: contractAddress as `0x${string}`,
+        address: contractAddress,
         functionName: 'transferContractOwner',
         args: [newContractOwner as `0x${string}`]
       })
@@ -196,7 +195,7 @@ function Admin() {
   function PauseSmartContract() {
     writeContract({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'pause'
     })
     console.info("Smart Contract is now Paused")
@@ -205,7 +204,7 @@ function Admin() {
   function UnpauseSmartContract() {
     writeContract({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'unpause'
     })
     console.info("Smart Contract is now Unpaused")

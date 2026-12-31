@@ -1,12 +1,10 @@
 import { useSearchParams, Link } from 'react-router-dom';
 import { useAccount, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
 import { GetNft } from "../utilities/contract-interface.tsx"
 import { IsBigInt } from "../utilities/misc-util.tsx"
-
-const contractAddress: string = GetContractAddress()
 
 export default function BurnMain() {
   const { isConnected } = useAccount()
@@ -37,11 +35,12 @@ export default function BurnMain() {
 function Burn({ token, owner, name, uri }: { token: bigint, owner: string, name: string, uri: string }) {
   const { address } = useAccount()
   const { writeContract } = useWriteContract()
+  const { contractAddress } = useActiveNetwork()
 
   function BurnNft() {
     writeContract({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'burnNFT',
       args: [token]
     })

@@ -1,13 +1,9 @@
 import { http, fallback, createConfig } from "wagmi";
-import { polygon } from "wagmi/chains";
+import type { Chain } from "viem";
 import { metaMask } from "wagmi/connectors";
+import { networks } from "./networks.ts";
 
-// The only place the network is chosen
-export const activeChain = polygon
-const rpcUrls = [
-  "https://polygon-bor-rpc.publicnode.com",
-  "https://polygon.drpc.org",
-]
+export const activeChain = networks[0].chain
 
 declare module 'wagmi' {
   interface Register {
@@ -16,7 +12,7 @@ declare module 'wagmi' {
 }
 
 export const config = createConfig({
-  chains: [activeChain],
+  chains: networks.map((network) => network.chain) as [Chain, ...Chain[]],
   connectors: [
     metaMask({
       dappMetadata: {
@@ -26,7 +22,10 @@ export const config = createConfig({
       },
     }),
   ],
-  transports: {
-    [activeChain.id]: fallback(rpcUrls.map((url) => http(url))),
-  },
+  transports: Object.fromEntries(
+    networks.map((network) => [
+      network.chain.id,
+      fallback(network.rpcUrls.map((url) => http(url))),
+    ]),
+  ),
 })

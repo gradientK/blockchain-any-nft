@@ -3,11 +3,9 @@ import { Link } from 'react-router-dom';
 import { ethers } from "ethers"
 import { useAccount, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
 import { IsValidEth } from "../utilities/misc-util.tsx"
-
-const contractAddress: string = GetContractAddress()
 
 export default function MintMain() {
   const { isConnected } = useAccount()
@@ -17,6 +15,8 @@ export default function MintMain() {
 
 function Mint() {
   const { writeContract } = useWriteContract()
+  const { contractAddress, chain } = useActiveNetwork()
+  const coin = chain.nativeCurrency.symbol
   const [inputs, setInputs] = useState({
     name: "",
     description: "",      
@@ -50,7 +50,7 @@ function Mint() {
       } else {
         priceInWei = BigInt(ethers.parseEther(inputs.price))
         if (priceInWei < 1000 && priceInWei !== BigInt(0)) {
-          console.info("Price must be at least 0.000000000000001 POL")
+          console.info("Price must be at least 0.000000000000001 " + coin)
           validInputs = false
         }
       }
@@ -60,7 +60,7 @@ function Mint() {
       if (validInputs) {
         writeContract({
           abi,
-          address: contractAddress as `0x${string}`,
+          address: contractAddress,
           functionName: 'mintNFT',
           args: [
             inputs.name,
@@ -132,7 +132,7 @@ function Mint() {
         </div>
 
         <div className="form-group">
-          <label>Price in POL (enter '0' if not for sale)</label>
+          <label>Price in {coin} (enter '0' if not for sale)</label>
           <input
             type="text"
             name="price"
