@@ -1,23 +1,22 @@
 import { useState } from "react"
-import { useAccount, useWriteContract } from "wagmi"
+import { useConnection } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
+import TransactionStatus, { useTransaction } from "../components/ui/transaction-status.tsx"
 import { 
   GetContractOwner, GetRoyalty, GetTotalMinted, GetTotalMintable, IsPaused 
 } from "../utilities/contract-interface.tsx"
 
-const contractAddress: string = GetContractAddress()
-
 export default function AdminMain() {
-  const { isConnected } = useAccount()
+  const { isConnected } = useConnection()
   if (isConnected) return <Admin />
   return <LogonLink />
 }
 
 function Admin() {
-  const { address } = useAccount()
-  const { writeContract } = useWriteContract()
+  const { address } = useConnection()
+  const { contractAddress } = useActiveNetwork()
 
   const owner: string = GetContractOwner()
   let paused: boolean | undefined = undefined
@@ -35,13 +34,34 @@ function Admin() {
   const [newRoyaltyPercentage, setNewRoyaltyPercentage] = useState('');
   const [totalMintableIncreaseAmount, setTotalMintableIncreaseAmount] = useState('');
   const [newContractOwner, setNewContractOwner] = useState('');
+  const [formError, setFormError] = useState('')
+
+  // Clear the forms once a change is confirmed
+  const { send, isBusy, status } = useTransaction(() => {
+    setNewRoyaltyPercentage('')
+    setTotalMintableIncreaseAmount('')
+    setNewContractOwner('')
+  })
+
+  // Show a form problem on screen and in the console
+  function showError(message: string) {
+    console.warn(message)
+    setFormError(message)
+  }
+
+  const statusMessages = (
+    <>
+      {formError && <TransactionStatus type="failed" message={formError} />}
+      <TransactionStatus type={status.type} message={status.message} />
+    </>
+  )
 
   if (owner.toUpperCase() === address?.toUpperCase()) {
     if (paused === undefined) {
       return (
         <div className="admin-container">
           <h2>Smart Contract Administration</h2>
-          <AdminDetails />
+          {AdminDetails()}
           <div className="pause-status">
             Pause status unknown, unable to modify at this time.
           </div>
@@ -52,9 +72,9 @@ function Admin() {
         <div className="admin-container">
           <h2>Smart Contract Administration</h2>
           <div className="pause-status paused">⚠️ Contract is Paused</div>
-          <AdminDetails />
+          {AdminDetails()}
           <h3>Contract Controls</h3>
-          <button onClick={UnpauseSmartContract} className="success">
+          <button onClick={UnpauseSmartContract} className="success" disabled={isBusy}>
             Unpause Contract
           </button>
         </div>
@@ -64,9 +84,9 @@ function Admin() {
         <div className="admin-container">
           <h2>Smart Contract Administration</h2>
           <div className="pause-status active">✓ Contract is Active</div>
-          <AdminDetails />
+          {AdminDetails()}
           <h3>Contract Controls</h3>
-          <button onClick={PauseSmartContract} className="danger">
+          <button onClick={PauseSmartContract} className="danger" disabled={isBusy}>
             Pause Contract
           </button>
         </div>
@@ -76,6 +96,7 @@ function Admin() {
     return (
       <div className="admin-container">
         <h2>AnyNFT Smart Contract</h2>
+        {statusMessages}
         <p>You do not have administrator access to this contract.</p>
       </div>
     )
@@ -84,6 +105,7 @@ function Admin() {
   function AdminDetails() {
     return (
       <div>
+        {statusMessages}
         <div className="admin-section">
           <h3>Contract Information</h3>
           <div className="admin-info">Contract Owner: {owner}</div>
@@ -106,7 +128,7 @@ function Admin() {
                 maxLength={64}
               />
             </div>
-            <button onClick={UpdateRoyalty}>Update Royalty</button>
+            <button onClick={UpdateRoyalty} disabled={isBusy}>Update Royalty</button>
           </div>
         </div>
 
@@ -124,7 +146,7 @@ function Admin() {
                 maxLength={16}
               />
             </div>
-            <button onClick={IncreaseTotalMintable}>Increase Supply</button>
+            <button onClick={IncreaseTotalMintable} disabled={isBusy}>Increase Supply</button>
           </div>
         </div>
 
@@ -142,7 +164,7 @@ function Admin() {
                 maxLength={256}
               />
             </div>
-            <button onClick={TransferContractOwner} className="danger">
+            <button onClick={TransferContractOwner} className="danger" disabled={isBusy}>
               Transfer Ownership
             </button>
           </div>
@@ -152,62 +174,62 @@ function Admin() {
   }
 
   function UpdateRoyalty() {
-    if (newRoyaltyPercentage === "") {
-      console.warn("Royalty percentage update is blank")
+    setFormError('')
+    if (!/^[1-9]\d*$/.test(newRoyaltyPercentage)) {
+      showError("Royalty must be a whole number above 0")
     } else {
-      writeContract({
+      send({
         abi,
-        address: contractAddress as `0x${string}`,
+        address: contractAddress,
         functionName: 'updateRoyalty',
         args: [BigInt(newRoyaltyPercentage)]
       })
-      console.info("Royalty percentage has been updated to " + newRoyaltyPercentage)
     } 
   }
 
   function IncreaseTotalMintable() {
-    if (totalMintableIncreaseAmount === "") {
-      console.warn("Total mintable increase amount is blank")
+    setFormError('')
+    if (!/^[1-9]\d*$/.test(totalMintableIncreaseAmount)) {
+      showError("Increase amount must be a whole number above 0")
     } else {
-      writeContract({
+      send({
         abi,
-        address: contractAddress as `0x${string}`,
+        address: contractAddress,
         functionName: 'increaseTotalMintable',
         args: [BigInt(totalMintableIncreaseAmount)]
       })
-      console.info("Total mintable increased by " + totalMintableIncreaseAmount)
     } 
   }
 
   function TransferContractOwner() {
+    setFormError('')
     if (newContractOwner.length !== 42 || !newContractOwner.startsWith("0x")) {
-      console.warn("New contract owner address is not valid")
+      showError("New contract owner address is not valid")
     } else {
-      writeContract({
+      send({
         abi,
-        address: contractAddress as `0x${string}`,
+        address: contractAddress,
         functionName: 'transferContractOwner',
         args: [newContractOwner as `0x${string}`]
       })
-      console.info("New Smart Contract Owner: " + newContractOwner)
     } 
   }
 
   function PauseSmartContract() {
-    writeContract({
+    setFormError('')
+    send({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'pause'
     })
-    console.info("Smart Contract is now Paused")
   }
 
   function UnpauseSmartContract() {
-    writeContract({
+    setFormError('')
+    send({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'unpause'
     })
-    console.info("Smart Contract is now Unpaused")
   }
 }

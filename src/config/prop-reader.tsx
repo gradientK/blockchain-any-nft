@@ -1,9 +1,8 @@
-import props from "./properties.json"
+import { useChainId } from "wagmi"
+import { networks } from "./networks.ts"
 
-export function GetCoinNetwork() {
-  return props.BLOCKCHAIN_NETWORK
-}
-
-export function GetContractAddress() {
-  return props.POLYGON_MAINNET_ANYNFT_SMART_CONTRACT_ADDRESS
+// The selected network, or the default one if it is not in the list
+export function useActiveNetwork() {
+  const chainId = useChainId()
+  return networks.find((network) => network.chain.id === chainId) ?? networks[0]
 }

@@ -1,10 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ethers } from "ethers"
-import { GetCoinNetwork } from "../../config/prop-reader.tsx"
-
-const coin = GetCoinNetwork()
+import { useActiveNetwork } from "../../config/prop-reader.tsx"
 
 export default function PreviewMarketNft({ id, price, name, uri }: { id: bigint, price: bigint, name: string, uri: string }) {
+  const coin = useActiveNetwork().chain.nativeCurrency.symbol
 
   let priceInWei: string = ethers.formatEther(price)
   return (

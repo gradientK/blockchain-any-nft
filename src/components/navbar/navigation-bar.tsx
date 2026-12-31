@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom';
 import { ConnectionStatus } from "./connection-status.tsx"
-import polygonIcon from "../../images/polygon-token.svg"
+import { useActiveNetwork } from "../../config/prop-reader.tsx"
+import logoBanner from "../../images/LogoBanner.jpg"
 
 export default function NavigationBar() {
+  const { chain, icon } = useActiveNetwork()
+
   return (    
     <div>
       <div className='nav-bar'>
         <div className='nav-home'>
           <Link to="/">Home</Link>
+          <Link to="/network/">Network</Link>
         </div>
         <div className='nav-links'>
           <Link to="/mint/">Mint</Link>
@@ -20,11 +24,11 @@ export default function NavigationBar() {
       </div>
       <div className='logo-banner'>
         <div className="logo-container">
-          <img src={require("../../images/LogoBanner.jpg")} alt="Any NFT Marketplace" className="logo-main" />
-          <div className="polygon-branding">
-            <span className="polygon-text">Powered by</span>
-            <img src={polygonIcon} alt="Polygon" className="polygon-icon" />
-            <span className="polygon-name">Polygon</span>
+          <img src={logoBanner} alt="Any NFT Marketplace" className="logo-main" />
+          <div className="network-branding">
+            <span className="network-text">Powered by</span>
+            <img src={icon} alt={chain.name} className="network-icon" />
+            <span className="network-name">{chain.name}</span>
           </div>
         </div>
       </div>

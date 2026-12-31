@@ -1,57 +1,114 @@
 # Any NFT
 
-Blockchain marketplace website where you can create, buy and sell NFTs.  
+Blockchain marketplace website where you can create, buy and sell NFTs.
 
-# EVM
+An NFT can represent anything, including tokenized physical items. Its name, description, price and image link are stored on-chain; the image itself is hosted by the creator (Dropbox).
 
-Built upon Ethereum Virtual Machine (EVM)  
-  
-Blockchains currently supported:  
+## Features
+
+- Mint an NFT from a Dropbox image link, listed for sale or not (price 0)
+- Marketplace of NFTs for sale
+- Home page showing the NFTs your wallet owns
+- List, delist, buy and burn
+- Network page for choosing the blockchain
+- Admin page (`/admin/`) for the contract owner: pause, royalty, mint limit, ownership
+
+## EVM
+
+Built upon Ethereum Virtual Machine (EVM).
+
+Blockchains currently supported:
 - Polygon
 
-# Getting Started with Create React App
+## Requirements
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+- Node 20.19+ or 22.12+
+- Yarn 1.x
+- MetaMask wallet
+- POL for gas and purchases
 
-## Available Scripts
+## Getting started
 
-In the project directory, you can run:
+```
+yarn install
+yarn start
+```
 
-### `yarn start`
+Open http://localhost:3000
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+| Command | What it does |
+| --- | --- |
+| `yarn start` | Development server |
+| `yarn build` | Type check, then production build into `build/` |
+| `yarn preview` | Serve the production build locally |
+| `yarn audit` | Check dependencies for vulnerabilities |
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+A "chunks are larger than 500 kB" warning during build is expected. There are no automated tests.
 
-### `yarn test`
+## Deployment
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+Host the `build/` folder on any static host. The host must serve `index.html` for unknown paths, so links such as `/marketplace/` work.
 
-### `yarn build`
+## Project layout
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+| Path | Purpose |
+| --- | --- |
+| `blockchain/` | Solidity contract, already deployed |
+| `src/config/networks.ts` | Central list of networks |
+| `src/config/properties.json` | Contract addresses |
+| `src/config/wagmi.ts` | Wallet and server connection settings |
+| `src/config/prop-reader.tsx` | `useActiveNetwork()`, the selected network |
+| `src/config/abi.ts` | Contract interface definition |
+| `src/utilities/contract-interface.tsx` | All contract reads |
+| `src/pages/` | One file per page (writes live in the page files) |
+| `src/components/`, `src/styles/` | UI pieces and SCSS |
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Adding a network
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+1. Deploy the contract to the network.
+2. Add its address to `src/config/properties.json`.
+3. Add an entry to `src/config/networks.ts` with `chain`, `icon`, `contractAddress` and `rpcUrls`.
 
-### `yarn eject`
+The first entry is the default. Currency symbol, network name and branding come from the entry.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## Contract: known limitations
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The deployed contract cannot be edited. Fixing these needs a new deployment:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+- `transferFunds` is public, so anyone can withdraw any balance held by the contract.
+- When a listing is removed, the listing moved into its place keeps its old position number. Later delisting or buying it may fail or remove the wrong listing.
+- `purchaseNFT` requires more than price plus fee, so the site sends 1 wei extra.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Notes for a new AI chat
 
-## Learn More
+Read this whole file first, then ask for the files you need.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+**Intent**
+- A simple marketplace where anyone can mint, buy and sell NFTs for anything.
+- Later: network agnostic. Keep names and wording free of any specific network; network details belong in `networks.ts`.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+**How to work with the owner**
+- Copy/paste workflow: give only changed files, each with its full path. No zip files or downloads.
+- Present files in a side page with a copy button and a short instruction per file.
+- Change 1 or 2 files per batch, more only when they must change together to build. Each batch must build.
+- Summaries: 1 sentence for small changes, 2-3 for large ones.
+- Keep existing comments.
+- Keep `properties.json` as the home of contract addresses.
+- Do not try to connect a wallet. The owner tests and pastes errors.
+- Be concise. When asked for a plan, give it without code and wait for approval.
+
+**Current state**
+- Migrated from Create React App to Vite; `yarn audit` reported 0 vulnerabilities.
+- React 19, TypeScript 6, wagmi 3, viem 2, ethers 6 (formatting only), react-router 7, SCSS.
+- Uses the newer wagmi names (`useConnection`, `mutate`).
+- Network is chosen on `/network/`; wallets on unlisted networks see a "Wrong Network" screen.
+
+**Possible next improvements**
+- Show success, failure and pending messages for transactions (currently console only).
+- Show form validation errors on screen (currently console only).
+- Split the large JavaScript bundle.
+- Add tests.
+
+## License
+
+MIT

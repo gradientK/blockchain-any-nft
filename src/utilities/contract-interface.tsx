@@ -1,18 +1,17 @@
-import { useAccount, useReadContract } from "wagmi"
+import { useConnection, useReadContract } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
-
-const contractAddress: string = GetContractAddress()
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 
 /**
  * Get NFT information
  * @returns token ID, price, sale index, name, description, address uri
  */
 export function GetNft(tokenId: bigint): readonly [bigint, string, bigint, bigint, string, string, string] | undefined {
-  const { address } = useAccount()
+  const { contractAddress } = useActiveNetwork()
+  const { address } = useConnection()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getNFT',
     account: address,
     args: [
@@ -33,10 +32,11 @@ export function GetNft(tokenId: bigint): readonly [bigint, string, bigint, bigin
  * @returns array of NFT token IDs owned
  */
 export function GetNftsOwned(): readonly bigint[] {
-  const { address } = useAccount()
+  const { contractAddress } = useActiveNetwork()
+  const { address } = useConnection()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getNftsOwned',
     account: address
   })
@@ -54,9 +54,10 @@ export function GetNftsOwned(): readonly bigint[] {
  * @returns [[sale price], [token name], [uri location]]
  */
 export function GetNftsData(tokenIDs: bigint[]): readonly [readonly bigint[], readonly string[], readonly string[]] | undefined {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getNftsData',
     args: [tokenIDs]
   })
@@ -74,9 +75,10 @@ export function GetNftsData(tokenIDs: bigint[]): readonly [readonly bigint[], re
  * @returns [token IDs]
  */
 export function GetForSaleList(startIndex: bigint, endIndex: bigint): readonly bigint[] {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getForSaleList',
     args: [startIndex, endIndex]
   })
@@ -94,9 +96,10 @@ export function GetForSaleList(startIndex: bigint, endIndex: bigint): readonly b
  * @returns total
  */
 export function GetTotalForSale(): bigint {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getTotalForSale'
   })
   if (isPending) return BigInt(-2)
@@ -115,9 +118,10 @@ export function GetTotalForSale(): bigint {
  * @returns owner
  */
 export function GetContractOwner(): string {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getContractOwner',
   })
   if (isPending) return 'Pending'
@@ -132,9 +136,10 @@ export function GetContractOwner(): string {
  * @returns royalty
  */
 export function GetRoyalty(): bigint {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getRoyalty',
   })
   if (isPending) return BigInt(-2)
@@ -149,9 +154,10 @@ export function GetRoyalty(): bigint {
  * @returns minted
  */
 export function GetTotalMinted(): (bigint | undefined) {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getTotalMinted',
   })
   if (isPending) return BigInt(-2)
@@ -166,9 +172,10 @@ export function GetTotalMinted(): (bigint | undefined) {
  * @returns total mintable
  */
 export function GetTotalMintable(walletAddress: `0x${string}` | undefined): (bigint | undefined ) {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'getTotalMintable',
     account: walletAddress
   })
@@ -184,9 +191,10 @@ export function GetTotalMintable(walletAddress: `0x${string}` | undefined): (big
  * @returns is paused is true
  */
 export function IsPaused(): boolean | undefined {
+  const { contractAddress } = useActiveNetwork()
   const { data, error, isPending } = useReadContract({
     abi,
-    address: contractAddress as `0x${string}`,
+    address: contractAddress,
     functionName: 'isPaused'
   })
   if (isPending) return undefined

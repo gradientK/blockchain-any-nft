@@ -1,12 +1,12 @@
 import React from "react"
 import { Link } from 'react-router-dom';
-import { useAccount, useDisconnect, useEnsName } from 'wagmi'
+import { useConnection, useDisconnect, useEnsName } from 'wagmi'
 import { WalletOptions } from "../components/wallet/wallet-options.tsx"
 
 export default function LogonMain() {
-  const { address, isConnected } = useAccount()
+  const { address, isConnected } = useConnection()
   const { data: ensName } = useEnsName({ address })
-  const { disconnect } = useDisconnect()
+  const { mutate: disconnect } = useDisconnect()
 
   if (isConnected) {
     return (

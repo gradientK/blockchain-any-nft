@@ -1,15 +1,14 @@
 import { useSearchParams, Link } from 'react-router-dom';
-import { useAccount, useWriteContract } from "wagmi"
+import { useConnection } from "wagmi"
 import { abi } from "../config/abi.ts"
-import { GetContractAddress } from "../config/prop-reader.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
 import { GetNft } from "../utilities/contract-interface.tsx"
 import { IsBigInt } from "../utilities/misc-util.tsx"
-
-const contractAddress: string = GetContractAddress()
+import TransactionStatus, { useTransaction } from "../components/ui/transaction-status.tsx"
 
 export default function BurnMain() {
-  const { isConnected } = useAccount()
+  const { isConnected } = useConnection()
 
   const [searchParams] = useSearchParams()
   let token = searchParams.get("token")
@@ -35,16 +34,28 @@ export default function BurnMain() {
 }
 
 function Burn({ token, owner, name, uri }: { token: bigint, owner: string, name: string, uri: string }) {
-  const { address } = useAccount()
-  const { writeContract } = useWriteContract()
+  const { address } = useConnection()
+  const { send, isBusy, status } = useTransaction()
+  const { contractAddress } = useActiveNetwork()
 
   function BurnNft() {
-    writeContract({
+    send({
       abi,
-      address: contractAddress as `0x${string}`,
+      address: contractAddress,
       functionName: 'burnNFT',
       args: [token]
     })
+  }
+
+  // The NFT no longer exists once the burn is confirmed
+  if (status.type === "confirmed") {
+    return (
+      <div className="burn-container">
+        <h2>NFT Burned</h2>
+        <TransactionStatus type={status.type} message={status.message} />
+        <Link to="/">Return Home</Link>
+      </div>
+    )
   }
 
   return (
@@ -66,9 +77,10 @@ function Burn({ token, owner, name, uri }: { token: bigint, owner: string, name:
             <p>Are you sure you want to permanently burn this NFT?</p>
           </div>
           <div className="burn-actions">
-            <button onClick={BurnNft}>Burn NFT Forever</button>
+            <button onClick={BurnNft} disabled={isBusy}>Burn NFT Forever</button>
             <Link to="/">Cancel and Return Home</Link>
           </div>
+          <TransactionStatus type={status.type} message={status.message} />
         </div>
       ) : (
         <div className="error-message">

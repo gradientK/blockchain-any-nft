@@ -1,6 +1,9 @@
-import { http, createConfig } from "wagmi";
-import { avalanche, avalancheFuji, polygon, polygonAmoy } from "wagmi/chains";
+import { http, fallback, createConfig } from "wagmi";
+import type { Chain } from "viem";
 import { metaMask } from "wagmi/connectors";
+import { networks } from "./networks.ts";
+
+export const activeChain = networks[0].chain
 
 declare module 'wagmi' {
   interface Register {
@@ -9,20 +12,20 @@ declare module 'wagmi' {
 }
 
 export const config = createConfig({
-  chains: [avalanche, avalancheFuji, polygon, polygonAmoy],
+  chains: networks.map((network) => network.chain) as [Chain, ...Chain[]],
   connectors: [
     metaMask({
       dappMetadata: {
         name: "Any NFT",
-        url: "window.location.href",
-        iconUrl: "https://wagmi.io/favicon.ico",
+        url: window.location.origin,
+        iconUrl: `${window.location.origin}/favicon.ico`,
       },
     }),
   ],
-  transports: {
-    [avalanche.id]: http(),
-    [avalancheFuji.id]: http(),
-    [polygon.id]: http(),
-    [polygonAmoy.id]: http(),
-  },
+  transports: Object.fromEntries(
+    networks.map((network) => [
+      network.chain.id,
+      fallback(network.rpcUrls.map((url) => http(url))),
+    ]),
+  ),
 })

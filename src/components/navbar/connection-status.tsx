@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { useAccount } from "wagmi"
+import { useConnection } from "wagmi"
 
 export function ConnectionStatus() {
-  const { isConnected } = useAccount()
+  const { isConnected } = useConnection()
   if (isConnected) return <Connected />
   return <NotConnected />
 }

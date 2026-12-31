@@ -4,10 +4,12 @@ import PreviewMarket from "../components/ui/preview-market.tsx"
 import Pagination from "../components/ui/pagination.tsx"
 import { GetTotalForSale, GetForSaleList } from "../utilities/contract-interface.tsx"
 import { RemoveZeros, GetShuffledPageIndices } from "../utilities/misc-util.tsx"
+import { useActiveNetwork } from "../config/prop-reader.tsx"
 
 let totalForSale: bigint = BigInt(-1)
 let groupForSale: readonly bigint[] = [BigInt(-1)]
 let shuffledPageMap: number[] = []
+let shuffledPageKey: string = ""
 
 export default function MarketplaceMain() {
   totalForSale = GetTotalForSale()
@@ -42,11 +44,16 @@ export default function MarketplaceMain() {
 
 function MarketPlace() {
   const nftsPerPage: number = 12
-  const [currentPage, setCurrentPage] = useState(1)
+  const [selectedPage, setCurrentPage] = useState(1)
+  const { chain } = useActiveNetwork()
+  const totalPages = Math.ceil(Number(totalForSale) / nftsPerPage)
+  // Stay in range if the number of listings drops
+  const currentPage = Math.max(1, Math.min(selectedPage, totalPages))
 
-  // Initialize shuffled page map on first render
-  if (shuffledPageMap.length === 0) {
-    const totalPages = Math.ceil(Number(totalForSale) / nftsPerPage)
+  // Initialize shuffled page map, and redo it if the network or number of pages changes
+  const pageKey = `${chain.id}:${totalPages}`
+  if (shuffledPageKey !== pageKey) {
+    shuffledPageKey = pageKey
     shuffledPageMap = GetShuffledPageIndices(totalPages)
   }
 
