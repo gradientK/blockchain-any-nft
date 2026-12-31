@@ -71,7 +71,7 @@ function Nft() {
         return (
           <div className="nft-detail-container">
             <div className="nft-detail-content">
-              <NftImageSection />
+              {NftImageSection()}
               <div className="nft-info-section">
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
@@ -106,7 +106,7 @@ function Nft() {
         return (
           <div className="nft-detail-container">
             <div className="nft-detail-content">
-              <NftImageSection />
+              {NftImageSection()}
               <div className="nft-info-section">
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
@@ -129,7 +129,7 @@ function Nft() {
         return (
           <div className="nft-detail-container">
             <div className="nft-detail-content">
-              <NftImageSection />
+              {NftImageSection()}
               <div className="nft-info-section">
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
@@ -145,7 +145,7 @@ function Nft() {
         return (
           <div className="nft-detail-container">
             <div className="nft-detail-content">
-              <NftImageSection />
+              {NftImageSection()}
               <div className="nft-info-section">
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
@@ -247,14 +247,19 @@ function Nft() {
   }
 
   function PurchaseNft() {
-    const feeInWei: bigint = (price * (royalty + BigInt(1))) / BigInt(100)
+    setFormError("")
+    if (royalty < BigInt(0)) {
+      showError("Still loading the fee, try again in a moment")
+      return
+    }
+    const feeInWei: bigint = (price * royalty) / BigInt(100)
     send({
       abi,
       address: contractAddress,
       functionName: 'purchaseNFT',
       args: [tokenId],
-      value: price + feeInWei
+      value: price + feeInWei + BigInt(1) // contract requires more than price + fee
     })
-    console.info("Purchasing " + name + " for " + priceInCoin + " " + coin + ", plus fee of " + String(royalty + BigInt(1)) + "%")
+    console.info("Purchasing " + name + " for " + priceInCoin + " " + coin + ", plus fee of " + String(royalty) + "%")
   }
 }

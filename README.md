@@ -77,7 +77,7 @@ The deployed contract cannot be edited. Fixing these needs a new deployment:
 
 - `transferFunds` is public, so anyone can withdraw any balance held by the contract.
 - When a listing is removed, the listing moved into its place keeps its old position number. Later delisting or buying it may fail or remove the wrong listing.
-- `purchaseNFT` requires more than price plus fee. The site sends about 1% extra, which stays in the contract.
+- `purchaseNFT` requires more than price plus fee, so the site sends 1 wei extra.
 
 ## Notes for a new AI chat
 
@@ -106,7 +106,6 @@ Read this whole file first, then ask for the files you need.
 **Possible next improvements**
 - Show success, failure and pending messages for transactions (currently console only).
 - Show form validation errors on screen (currently console only).
-- Send the exact fee needed on purchase.
 - Split the large JavaScript bundle.
 - Add tests.
 
