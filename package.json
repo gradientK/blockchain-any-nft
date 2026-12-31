@@ -2,7 +2,7 @@
   "name": "my-app",
   "version": "0.1.0",
   "private": true,
-  "license": "GPL-3.0",
+  "license": "MIT",
   "type": "module",
   "dependencies": {
     "@metamask/connect-evm": "^2.1.1",

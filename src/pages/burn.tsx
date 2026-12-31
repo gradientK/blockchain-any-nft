@@ -1,10 +1,11 @@
 import { useSearchParams, Link } from 'react-router-dom';
-import { useConnection, useWriteContract } from "wagmi"
+import { useConnection } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
 import { GetNft } from "../utilities/contract-interface.tsx"
 import { IsBigInt } from "../utilities/misc-util.tsx"
+import TransactionStatus, { useTransaction } from "../components/ui/transaction-status.tsx"
 
 export default function BurnMain() {
   const { isConnected } = useConnection()
@@ -34,16 +35,27 @@ export default function BurnMain() {
 
 function Burn({ token, owner, name, uri }: { token: bigint, owner: string, name: string, uri: string }) {
   const { address } = useConnection()
-  const { mutate: writeContract } = useWriteContract()
+  const { send, isBusy, status } = useTransaction()
   const { contractAddress } = useActiveNetwork()
 
   function BurnNft() {
-    writeContract({
+    send({
       abi,
       address: contractAddress,
       functionName: 'burnNFT',
       args: [token]
     })
+  }
+
+  // The NFT no longer exists once the burn is confirmed
+  if (status.type === "confirmed") {
+    return (
+      <div className="burn-container">
+        <h2>NFT Burned</h2>
+        <TransactionStatus type={status.type} message={status.message} />
+        <Link to="/">Return Home</Link>
+      </div>
+    )
   }
 
   return (
@@ -65,9 +77,10 @@ function Burn({ token, owner, name, uri }: { token: bigint, owner: string, name:
             <p>Are you sure you want to permanently burn this NFT?</p>
           </div>
           <div className="burn-actions">
-            <button onClick={BurnNft}>Burn NFT Forever</button>
+            <button onClick={BurnNft} disabled={isBusy}>Burn NFT Forever</button>
             <Link to="/">Cancel and Return Home</Link>
           </div>
+          <TransactionStatus type={status.type} message={status.message} />
         </div>
       ) : (
         <div className="error-message">

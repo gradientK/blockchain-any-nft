@@ -1,10 +1,11 @@
 import { useState } from "react"
 import { Link } from 'react-router-dom';
 import { ethers } from "ethers"
-import { useConnection, useWriteContract } from "wagmi"
+import { useConnection } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
+import TransactionStatus, { useTransaction } from "../components/ui/transaction-status.tsx"
 import { IsValidEth } from "../utilities/misc-util.tsx"
 
 export default function MintMain() {
@@ -14,7 +15,6 @@ export default function MintMain() {
 }
 
 function Mint() {
-  const { mutate: writeContract } = useWriteContract()
   const { contractAddress, chain } = useActiveNetwork()
   const coin = chain.nativeCurrency.symbol
   const [inputs, setInputs] = useState({
@@ -23,6 +23,21 @@ function Mint() {
     uri: "",
     price: ""
   })
+  const [formError, setFormError] = useState("")
+
+  // Clear the form only after the mint is confirmed
+  const { send, isBusy, status } = useTransaction(() => setInputs({
+    name: "",
+    description: "",
+    uri: "",
+    price: ""
+  }))
+
+  // Show a form problem on screen and in the console
+  function showError(message: string) {
+    console.info(message)
+    setFormError(message)
+  }
 
   const handleChange = (event: { target: { name: any; value: any } }) => {
     const name = event.target.name;
@@ -31,26 +46,27 @@ function Mint() {
   }
 
   function MintToChain() {
+    setFormError("")
     let validInputs: boolean = true 
     let priceInWei: bigint = BigInt(0)
 
     if (inputs.name !== "" || inputs.description !== "" || inputs.uri !== "" || inputs.price !== "") {         
       if (inputs.name.length > 100 || inputs.name.length === 0) {
-        console.info("NFT Name must be less than 100 characters")
+        showError("NFT Name is required, up to 100 characters")
         validInputs = false
       } else if (inputs.description.length > 500 || inputs.description.length === 0) {
-        console.info("Description must be less than 500 characters")
+        showError("Description is required, up to 500 characters")
         validInputs = false
       } else if (inputs.uri.length > 500 || inputs.uri.length === 0) {
-        console.info("URI must be less than 500 characters")
+        showError("Image link is required, up to 500 characters")
         validInputs = false
-      } else if (!IsValidEth(inputs.price)) { 
-        console.info("Price entered is not a valid price")
+      } else if (!IsValidEth(inputs.price) && !(inputs.price.trim() !== "" && Number(inputs.price) === 0)) { 
+        showError("Price entered is not a valid price")
         validInputs = false
       } else {
         priceInWei = BigInt(ethers.parseEther(inputs.price))
         if (priceInWei < 1000 && priceInWei !== BigInt(0)) {
-          console.info("Price must be at least 0.000000000000001 " + coin)
+          showError("Price must be at least 0.000000000000001 " + coin)
           validInputs = false
         }
       }
@@ -58,7 +74,7 @@ function Mint() {
       let rawUri = inputs.uri.replace('dl=0', 'raw=1') // needed for DropBox
 
       if (validInputs) {
-        writeContract({
+        send({
           abi,
           address: contractAddress,
           functionName: 'mintNFT',
@@ -70,16 +86,9 @@ function Mint() {
           ]
         })
         console.info("Minting " + inputs.name)
-
-        setInputs({
-          name: "",
-          description: "",      
-          uri: "",
-          price: ""
-        })
       }
     } else {
-      console.info("Fields may not be empty")
+      showError("Fields may not be empty")
     }
   }
 
@@ -143,7 +152,9 @@ function Mint() {
           />
         </div>
 
-        <button onClick={MintToChain}>Mint NFT</button>
+        <button onClick={MintToChain} disabled={isBusy}>Mint NFT</button>
+        {formError && <TransactionStatus type="failed" message={formError} />}
+        <TransactionStatus type={status.type} message={status.message} />
       </div>
     </div>
   )

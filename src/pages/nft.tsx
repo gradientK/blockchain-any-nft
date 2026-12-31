@@ -1,11 +1,12 @@
 import { useState } from "react"
 import { useSearchParams, Link } from 'react-router-dom';
 import { ethers } from "ethers"
-import { useConnection, useWriteContract } from "wagmi"
+import { useConnection } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import { GetNft, GetRoyalty } from "../utilities/contract-interface.tsx"
 import { IsBigInt, IsValidEth } from "../utilities/misc-util.tsx"
+import TransactionStatus, { useTransaction } from "../components/ui/transaction-status.tsx"
 
 let token: any = null
 
@@ -25,7 +26,6 @@ export default function NftMain() {
 
 function Nft() {
   const { address, isConnected } = useConnection()
-  const { mutate: writeContract } = useWriteContract()
   const { contractAddress, chain } = useActiveNetwork()
   const coin = chain.nativeCurrency.symbol
 
@@ -41,6 +41,14 @@ function Nft() {
   const royalty: bigint = GetRoyalty()
 
   const [newPrice, setPrice] = useState('');
+  const [formError, setFormError] = useState('')
+  const { send, isBusy, status } = useTransaction(() => setPrice(''))
+
+  // Show a form problem on screen and in the console
+  function showError(message: string) {
+    console.info(message)
+    setFormError(message)
+  }
 
   if (name === 'Pending') {
     return (
@@ -68,6 +76,8 @@ function Nft() {
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
                 <NftMetadata />
+                {formError && <TransactionStatus type="failed" message={formError} />}
+                <TransactionStatus type={status.type} message={status.message} />
                 <div className="nft-actions">
                   <div className="action-form">
                     <label>
@@ -82,7 +92,7 @@ function Nft() {
                       />
                     </label>
                   </div>
-                  <button onClick={ListForSale} className="primary-action">
+                  <button onClick={ListForSale} className="primary-action" disabled={isBusy}>
                     List For Sale
                   </button>
                   <LinkToBurn />
@@ -101,8 +111,10 @@ function Nft() {
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
                 <NftMetadata />
+                {formError && <TransactionStatus type="failed" message={formError} />}
+                <TransactionStatus type={status.type} message={status.message} />
                 <div className="nft-actions">
-                  <button onClick={DelistForSale}>Remove From Sale</button>
+                  <button onClick={DelistForSale} disabled={isBusy}>Remove From Sale</button>
                   <LinkToBurn />
                 </div>
               </div>
@@ -122,6 +134,8 @@ function Nft() {
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
                 <NftMetadata />
+                {formError && <TransactionStatus type="failed" message={formError} />}
+                <TransactionStatus type={status.type} message={status.message} />
               </div>
             </div>
           </div>
@@ -136,9 +150,11 @@ function Nft() {
                 <h1 className="nft-title">{name}</h1>
                 <p className="nft-description">{description}</p>
                 <NftMetadata />
+                {formError && <TransactionStatus type="failed" message={formError} />}
+                <TransactionStatus type={status.type} message={status.message} />
                 <div className="nft-actions">
                   {isConnected ? (
-                    <button onClick={PurchaseNft} className="primary-action">
+                    <button onClick={PurchaseNft} className="primary-action" disabled={isBusy}>
                       Buy NFT
                     </button>
                   ) : (
@@ -200,15 +216,16 @@ function Nft() {
   }
 
   function ListForSale() {
+    setFormError("")
     if (newPrice === "" || !IsValidEth(newPrice)) {
-      console.info("Sale Price invalid")
+      showError("Sale Price invalid")
     } else {
       let newPriceInWei: bigint = BigInt(ethers.parseEther(newPrice))
 
       if (newPriceInWei < 1000) {
-        console.info("Sale Price must be at least 0.000000000000001 " + coin)
+        showError("Sale Price must be at least 0.000000000000001 " + coin)
       } else {
-        writeContract({
+        send({
           abi,
           address: contractAddress,
           functionName: 'listForSale',
@@ -220,7 +237,7 @@ function Nft() {
   }
 
   function DelistForSale() {
-    writeContract({
+    send({
       abi,
       address: contractAddress,
       functionName: 'delistForSale',
@@ -231,7 +248,7 @@ function Nft() {
 
   function PurchaseNft() {
     const feeInWei: bigint = (price * (royalty + BigInt(1))) / BigInt(100)
-    writeContract({
+    send({
       abi,
       address: contractAddress,
       functionName: 'purchaseNFT',
