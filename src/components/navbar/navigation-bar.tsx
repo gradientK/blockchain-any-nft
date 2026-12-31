@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ConnectionStatus } from "./connection-status.tsx"
 import polygonIcon from "../../images/polygon-token.svg"
+import logoBanner from "../../images/LogoBanner.jpg"
 
 export default function NavigationBar() {
   return (    
@@ -20,7 +21,7 @@ export default function NavigationBar() {
       </div>
       <div className='logo-banner'>
         <div className="logo-container">
-          <img src={require("../../images/LogoBanner.jpg")} alt="Any NFT Marketplace" className="logo-main" />
+          <img src={logoBanner} alt="Any NFT Marketplace" className="logo-main" />
           <div className="polygon-branding">
             <span className="polygon-text">Powered by</span>
             <img src={polygonIcon} alt="Polygon" className="polygon-icon" />
