@@ -1,20 +1,20 @@
 import { useState } from "react"
 import { Link } from 'react-router-dom';
 import { ethers } from "ethers"
-import { useAccount, useWriteContract } from "wagmi"
+import { useConnection, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
 import { IsValidEth } from "../utilities/misc-util.tsx"
 
 export default function MintMain() {
-  const { isConnected } = useAccount()
+  const { isConnected } = useConnection()
   if (isConnected) return <Mint />
   return <LogonLink />
 }
 
 function Mint() {
-  const { writeContract } = useWriteContract()
+  const { mutate: writeContract } = useWriteContract()
   const { contractAddress, chain } = useActiveNetwork()
   const coin = chain.nativeCurrency.symbol
   const [inputs, setInputs] = useState({

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { Connector, useConnect } from 'wagmi'
+import { Connector, useConnect, useConnectors } from 'wagmi'
 
 export function WalletOptions() {
-  const { connectors, connect } = useConnect()
+  const { mutate: connect } = useConnect()
+  const connectors = useConnectors()
 
   return (
     <div className="wallet-options-list">

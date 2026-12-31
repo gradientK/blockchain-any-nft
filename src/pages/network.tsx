@@ -1,11 +1,11 @@
-import { useAccount, useSwitchChain } from "wagmi"
+import { useConnection, useSwitchChain } from "wagmi"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import { networks } from "../config/networks.ts"
 
 export default function NetworkMain() {
   const { chain } = useActiveNetwork()
-  const { isConnected, chainId } = useAccount()
-  const { switchChain, isPending, error } = useSwitchChain()
+  const { isConnected, chainId } = useConnection()
+  const { mutate: switchChain, isPending, error } = useSwitchChain()
 
   // A connected wallet can be on a network that is not in the list
   const isUnsupported = isConnected && !networks.some((network) => network.chain.id === chainId)

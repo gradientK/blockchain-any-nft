@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { useSearchParams, Link } from 'react-router-dom';
 import { ethers } from "ethers"
-import { useAccount, useWriteContract } from "wagmi"
+import { useConnection, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import { GetNft, GetRoyalty } from "../utilities/contract-interface.tsx"
@@ -24,8 +24,8 @@ export default function NftMain() {
 }
 
 function Nft() {
-  const { address, isConnected } = useAccount()
-  const { writeContract } = useWriteContract()
+  const { address, isConnected } = useConnection()
+  const { mutate: writeContract } = useWriteContract()
   const { contractAddress, chain } = useActiveNetwork()
   const coin = chain.nativeCurrency.symbol
 

@@ -1,4 +1,4 @@
-import { useAccount, useReadContract } from "wagmi"
+import { useConnection, useReadContract } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 
@@ -8,7 +8,7 @@ import { useActiveNetwork } from "../config/prop-reader.tsx"
  */
 export function GetNft(tokenId: bigint): readonly [bigint, string, bigint, bigint, string, string, string] | undefined {
   const { contractAddress } = useActiveNetwork()
-  const { address } = useAccount()
+  const { address } = useConnection()
   const { data, error, isPending } = useReadContract({
     abi,
     address: contractAddress,
@@ -33,7 +33,7 @@ export function GetNft(tokenId: bigint): readonly [bigint, string, bigint, bigin
  */
 export function GetNftsOwned(): readonly bigint[] {
   const { contractAddress } = useActiveNetwork()
-  const { address } = useAccount()
+  const { address } = useConnection()
   const { data, error, isPending } = useReadContract({
     abi,
     address: contractAddress,

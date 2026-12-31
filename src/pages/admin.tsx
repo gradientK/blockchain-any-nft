@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { useAccount, useWriteContract } from "wagmi"
+import { useConnection, useWriteContract } from "wagmi"
 import { abi } from "../config/abi.ts"
 import { useActiveNetwork } from "../config/prop-reader.tsx"
 import LogonLink from "../components/ui/logon-link.tsx"
@@ -8,14 +8,14 @@ import {
 } from "../utilities/contract-interface.tsx"
 
 export default function AdminMain() {
-  const { isConnected } = useAccount()
+  const { isConnected } = useConnection()
   if (isConnected) return <Admin />
   return <LogonLink />
 }
 
 function Admin() {
-  const { address } = useAccount()
-  const { writeContract } = useWriteContract()
+  const { address } = useConnection()
+  const { mutate: writeContract } = useWriteContract()
   const { contractAddress } = useActiveNetwork()
 
   const owner: string = GetContractOwner()

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import { BrowserRouter, Routes, Route, Link, useLocation, useNavigate } from "react-router-dom"
-import { useAccount, useChainId, useSwitchChain } from "wagmi"
+import { useConnection, useChainId, useSwitchChain } from "wagmi"
 import { activeChain } from "./config/wagmi.ts"
 import { networks } from "./config/networks.ts"
 import './styles/main.scss';
@@ -19,8 +19,8 @@ import NftMain from './pages/nft.tsx'
 
 // Blocks the pages while the wallet is on an unsupported network
 function SupportedNetworkOnly({ children }: { children: ReactNode }) {
-  const { isConnected, chainId } = useAccount()
-  const { switchChain, isPending, error } = useSwitchChain()
+  const { isConnected, chainId } = useConnection()
+  const { mutate: switchChain, isPending, error } = useSwitchChain()
   const { pathname } = useLocation()
 
   const isSupported = networks.some((network) => network.chain.id === chainId)
@@ -47,7 +47,7 @@ function SupportedNetworkOnly({ children }: { children: ReactNode }) {
 // Token IDs differ between networks, so leave single NFT pages after a switch
 function LeaveNftOnSwitch() {
   const chainId = useChainId()
-  const { status } = useAccount()
+  const { status } = useConnection()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const previous = useRef({ chainId, status })
