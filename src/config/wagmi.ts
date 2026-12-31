@@ -1,6 +1,13 @@
-import { http, createConfig } from "wagmi";
-import { avalanche, avalancheFuji, polygon, polygonAmoy } from "wagmi/chains";
+import { http, fallback, createConfig } from "wagmi";
+import { polygon } from "wagmi/chains";
 import { metaMask } from "wagmi/connectors";
+
+// The only place the network is chosen
+export const activeChain = polygon
+const rpcUrls = [
+  "https://polygon-bor-rpc.publicnode.com",
+  "https://polygon.drpc.org",
+]
 
 declare module 'wagmi' {
   interface Register {
@@ -9,20 +16,17 @@ declare module 'wagmi' {
 }
 
 export const config = createConfig({
-  chains: [avalanche, avalancheFuji, polygon, polygonAmoy],
+  chains: [activeChain],
   connectors: [
     metaMask({
       dappMetadata: {
         name: "Any NFT",
-        url: "window.location.href",
-        iconUrl: "https://wagmi.io/favicon.ico",
+        url: window.location.origin,
+        iconUrl: `${window.location.origin}/favicon.ico`,
       },
     }),
   ],
   transports: {
-    [avalanche.id]: http(),
-    [avalancheFuji.id]: http(),
-    [polygon.id]: http(),
-    [polygonAmoy.id]: http(),
+    [activeChain.id]: fallback(rpcUrls.map((url) => http(url))),
   },
 })

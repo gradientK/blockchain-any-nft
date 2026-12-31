@@ -1,4 +1,7 @@
+import type { ReactNode } from "react"
 import { BrowserRouter, Routes, Route } from "react-router-dom"
+import { useAccount, useSwitchChain } from "wagmi"
+import { activeChain } from "./config/wagmi.ts"
 import './styles/main.scss';
 import NavigationBar from './components/navbar/navigation-bar.tsx'
 import Footer from './components/footer/footer.tsx'
@@ -12,23 +15,48 @@ import MarketplaceMain from './pages/marketplace.tsx'
 import MintMain from './pages/mint.tsx'
 import NftMain from './pages/nft.tsx'
 
+// Blocks the pages while the wallet is on an unsupported network
+function SupportedNetworkOnly({ children }: { children: ReactNode }) {
+  const { isConnected, chainId } = useAccount()
+  const { switchChain, isPending, error } = useSwitchChain()
+
+  if (!isConnected || chainId === activeChain.id) return children
+
+  return (
+    <div className="wallet-connect-container">
+      <h3>Wrong Network</h3>
+      <p>Your wallet is on a different network.</p>
+      <button
+        className="action-button"
+        disabled={isPending}
+        onClick={() => switchChain({ chainId: activeChain.id })}
+      >
+        Switch Network
+      </button>
+      {error && <p>Could not switch. Change the network in your wallet.</p>}
+    </div>
+  )
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <div className="body-container">
         <NavigationBar />
         <main className="main-container"> 
-          <Routes>
-            <Route path="/admin/" element={<AdminMain />} />
-            <Route path="/" element={<HomeMain />} />
-            <Route path="/burn/" element={<BurnMain />} />
-            <Route path="/instructions/" element={<InstructionsMain />} />
-            <Route path="/logon/" element={<LogonMain />} />
-            <Route path="/marketplace/" element={<MarketplaceMain />} />
-            <Route path="/mint/" element={<MintMain />} />
-            <Route path="/nft/" element={<NftMain />} />
-            <Route path="*" element={<PageNotFound />} />
-          </Routes>
+          <SupportedNetworkOnly>
+            <Routes>
+              <Route path="/admin/" element={<AdminMain />} />
+              <Route path="/" element={<HomeMain />} />
+              <Route path="/burn/" element={<BurnMain />} />
+              <Route path="/instructions/" element={<InstructionsMain />} />
+              <Route path="/logon/" element={<LogonMain />} />
+              <Route path="/marketplace/" element={<MarketplaceMain />} />
+              <Route path="/mint/" element={<MintMain />} />
+              <Route path="/nft/" element={<NftMain />} />
+              <Route path="*" element={<PageNotFound />} />
+            </Routes>
+          </SupportedNetworkOnly>
         </main>
       </div>
       <Footer />
