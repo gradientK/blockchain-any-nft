@@ -26,14 +26,29 @@
   .nav-home {
     margin-left: 20px;
     margin-right: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
     flex-shrink: 0;
-    min-width: 0;
+    white-space: nowrap;
 
     @media (max-width: $breakpoint-tablet) {
       margin-left: 5px;
     }
 
-    a {
+    // Network sits beside Home at every width
+    a:not(:first-child) {
+      font-weight: 500;
+      padding: 8px 16px;
+      box-shadow: $shadow-sm;
+
+      @media (max-width: $breakpoint-mobile) {
+        font-size: 0.9rem;
+        padding: 6px 10px;
+      }
+    }
+
+    a:first-child {
       font-weight: 700;
       font-size: 1.15rem;
       padding: 8px 16px;
@@ -70,7 +85,9 @@
       gap: 6px;
     }
 
-    @media (max-width: $breakpoint-mobile) {
+    // Below this width the page links get their own row, so Home, Network
+    // and the connection status stay together on the first one
+    @media (max-width: $breakpoint-desktop) {
       width: 100%;
       order: 3;
       margin: 8px 0 0 0;
@@ -91,7 +108,7 @@
   }
 
   .nav-status {
-    margin-left: 15px;
+    margin-left: auto;
     margin-right: 20px;
     flex-shrink: 0;
     min-width: fit-content;
@@ -106,7 +123,27 @@
     }
 
     @media (max-width: $breakpoint-mobile) {
+      margin: 0 0 0 auto;
+    }
+  }
+
+  // Very narrow phones
+  @media (max-width: 380px) {
+    padding: 10px 8px;
+    gap: 6px;
+
+    .nav-home {
       margin: 0;
+      gap: 6px;
+    }
+
+    .nav-status .connection-status {
+      gap: 4px;
+
+      a {
+        padding: 6px 8px;
+        font-size: 0.85rem;
+      }
     }
   }
 
@@ -149,18 +186,6 @@
       border-color: $logo-background;
       transform: translateY(0);
     }
-  }
-
-  // Network dropdown
-  .network-selector {
-    font: inherit;
-    font-size: 0.9rem;
-    background-color: $body-background;
-    color: $dark-text;
-    border: 2px solid $dark-text;
-    border-radius: $radius-md;
-    padding: 4px 8px;
-    cursor: pointer;
   }
 
   // Connection status styling

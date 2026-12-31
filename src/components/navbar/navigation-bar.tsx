@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import { ConnectionStatus } from "./connection-status.tsx"
-import { NetworkSelector } from "./network-selector.tsx"
 import { useActiveNetwork } from "../../config/prop-reader.tsx"
 import logoBanner from "../../images/LogoBanner.jpg"
 
@@ -12,6 +11,7 @@ export default function NavigationBar() {
       <div className='nav-bar'>
         <div className='nav-home'>
           <Link to="/">Home</Link>
+          <Link to="/network/">Network</Link>
         </div>
         <div className='nav-links'>
           <Link to="/mint/">Mint</Link>
@@ -19,7 +19,6 @@ export default function NavigationBar() {
           <Link to="/marketplace/">Marketplace</Link>
         </div>
         <div className='nav-status'>
-          <NetworkSelector />
           <ConnectionStatus />
         </div>
       </div>
