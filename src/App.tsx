@@ -24,8 +24,10 @@ function SupportedNetworkOnly({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
 
   const isSupported = networks.some((network) => network.chain.id === chainId)
-  // The Network page stays reachable so the network can be changed there
-  if (!isConnected || isSupported || pathname.startsWith("/network")) return children
+  // The Network page stays reachable so the network can be changed there,
+  // and the logon page so the wallet address and disconnect button always show
+  const isAlwaysOpen = pathname.startsWith("/network") || pathname.startsWith("/logon")
+  if (!isConnected || isSupported || isAlwaysOpen) return children
 
   return (
     <div className="wallet-connect-container">

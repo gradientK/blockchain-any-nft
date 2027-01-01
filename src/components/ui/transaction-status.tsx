@@ -24,7 +24,8 @@ export function useTransaction(onConfirmed?: () => void) {
   let message = ""
   let type = "pending"
   if (isPending) {
-    message = "Confirm the transaction in your wallet..."
+    // Websites cannot tell if a wallet is locked, so mention unlocking every time
+    message = "Open your wallet to confirm the transaction. If it is locked, unlock it first."
   } else if (error) {
     type = "failed"
     message = error.message.includes("User rejected")
